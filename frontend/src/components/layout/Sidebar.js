@@ -1,0 +1,124 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard, LogOut, Stethoscope, Users, X } from "lucide-react";
+import Avatar from "@/components/ui/Avatar";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { cn } from "@/lib/utils";
+
+const NAV_ITEMS = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/doctors", label: "Doctors", icon: Stethoscope },
+  { href: "/patients", label: "Patients", icon: Users },
+];
+
+export default function Sidebar({ open = false, onClose }) {
+  const pathname = usePathname();
+  const { user, logout } = useAuth();
+
+  const content = (
+    <div className="flex h-full flex-col">
+      <div className="flex h-16 items-center justify-between px-5">
+        <Link href="/dashboard" className="flex items-center gap-2.5" onClick={onClose}>
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-sm shadow-teal-600/30">
+            <Stethoscope className="h-5 w-5" />
+          </span>
+          <span className="leading-tight">
+            <span className="block text-sm font-semibold text-slate-900">Doctor Tracker</span>
+            <span className="block text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              Admin Console
+            </span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 lg:hidden"
+          aria-label="Close menu"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <nav className="flex-1 space-y-1 px-3 py-4" aria-label="Main navigation">
+        <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Menu
+        </p>
+        {NAV_ITEMS.map((item) => {
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onClose}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                active
+                  ? "bg-teal-50 text-teal-700"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              )}
+            >
+              <Icon
+                className={cn(
+                  "h-[18px] w-[18px]",
+                  active ? "text-teal-600" : "text-slate-400 group-hover:text-slate-600"
+                )}
+              />
+              {item.label}
+              {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-teal-500" />}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-slate-100 p-3">
+        <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5">
+          <Avatar name={user?.name || "Admin"} size="sm" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-slate-800">{user?.name || "Admin"}</p>
+            <p className="truncate text-xs text-slate-500">{user?.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            title="Log out"
+            aria-label="Log out"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white hover:text-rose-600"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200/70 bg-white lg:block">
+        {content}
+      </aside>
+
+      {/* Mobile drawer */}
+      {open && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
+          <div
+            className="animate-fade-in absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"
+            onClick={onClose}
+          />
+          <aside className="animate-slide-in-left absolute inset-y-0 left-0 w-72 max-w-[85%] border-r border-slate-200 bg-white shadow-2xl">
+            {content}
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}
