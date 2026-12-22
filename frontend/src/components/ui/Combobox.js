@@ -168,11 +168,7 @@ export default function Combobox({
         disabled={disabled}
         className={cn(
           FIELD,
-          error
-            ? "border-rose-300"
-            : open
-              ? "border-teal-400"
-              : "border-teal-200 hover:border-teal-300"
+          error ? "border-rose-300" : "border-teal-600"
         )}
       />
 
@@ -205,7 +201,7 @@ export default function Combobox({
           role="listbox"
           aria-label={ariaLabel}
           onMouseLeave={() => setActiveIndex(-1)}
-          className="animate-fade-in absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-teal-200 bg-white p-1 shadow-lg shadow-teal-900/10"
+          className="animate-fade-in absolute left-0 z-50 mt-1.5 max-h-60 w-max min-w-full max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-teal-600 bg-white p-1 shadow-lg shadow-teal-900/10"
         >
           {items.length === 0 && (
             <li className="px-2.5 py-2 text-sm text-slate-400">No options</li>

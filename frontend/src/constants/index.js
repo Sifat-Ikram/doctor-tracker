@@ -1,33 +1,3 @@
-export const DOCTOR_SPECIALIZATIONS = [
-  "Cardiology",
-  "Dermatology",
-  "Neurology",
-  "Pediatrics",
-  "Orthopedics",
-  "General Medicine",
-  "Gynecology",
-  "ENT",
-  "Ophthalmology",
-  "Psychiatry",
-  "Dentistry",
-  "Other",
-];
-
-// Fixed options first (in the given order), then saved or used values. Duplicates are ignored.
-export function mergeSpecializations(extra = []) {
-  const seen = new Set();
-  const result = [];
-  for (const item of [...DOCTOR_SPECIALIZATIONS, ...extra]) {
-    const value = typeof item === "string" ? item.trim() : "";
-    if (!value) continue;
-    const key = value.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    result.push(value);
-  }
-  return result;
-}
-
 export const PATIENT_CONDITIONS = [
   "Diabetes",
   "Hypertension",

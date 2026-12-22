@@ -5,7 +5,6 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Input";
 import Combobox from "@/components/ui/Combobox";
-import { mergeSpecializations } from "@/constants";
 import { useAddSpecialization } from "@/hooks/useDoctors";
 import { getErrorMessage, getFieldErrors } from "@/lib/api";
 
@@ -30,8 +29,8 @@ export default function DoctorFormModal({ open, onClose, doctor = null, meta, on
   const [submitting, setSubmitting] = useState(false);
   const addSpecialization = useAddSpecialization();
 
-  // Fixed common list plus every value saved in the database.
-  const specializationOptions = mergeSpecializations(meta?.specializations || []);
+  // Every option comes from the specializations collection in the database.
+  const specializationOptions = meta?.specializations || [];
 
   const setField = (field) => (event) => {
     const { value } = event.target;

@@ -37,7 +37,7 @@ const Trigger = forwardRef(function Trigger(
         aria-label={ariaLabel || placeholder}
         className={cn(
           "flex h-10 w-full cursor-pointer items-center gap-2 rounded-lg border bg-white px-3 text-left text-sm shadow-xs transition focus:outline-none",
-          error ? "border-rose-300" : "border-teal-200 hover:border-teal-300",
+          error ? "border-rose-300" : "border-teal-600",
           value ? "text-slate-900" : "text-slate-400",
           disabled && "cursor-not-allowed bg-slate-50 text-slate-500"
         )}

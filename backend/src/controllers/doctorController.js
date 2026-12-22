@@ -1,7 +1,6 @@
 const Doctor = require('../models/Doctor');
 const Patient = require('../models/Patient');
 const Specialization = require('../models/Specialization');
-const { DOCTOR_SPECIALIZATIONS } = require('../constants');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const {
@@ -15,13 +14,11 @@ const {
 } = require('../utils/query');
 const { listPatients, DOCTOR_PUBLIC_FIELDS } = require('../services/patientService');
 
-const DEFAULT_SPECIALIZATION_KEYS = new Set(DOCTOR_SPECIALIZATIONS.map((item) => item.toLowerCase()));
-
-// Fixed options first (in the given order), then custom or already used values. Duplicates are ignored.
-const mergeSpecializations = (extra = []) => {
+// Saved database options first (insertion order), then any doctor value not in the table yet.
+const mergeSpecializations = (saved = [], used = []) => {
   const seen = new Set();
   const result = [];
-  for (const item of [...DOCTOR_SPECIALIZATIONS, ...extra]) {
+  for (const item of [...saved, ...used]) {
     const value = typeof item === 'string' ? item.trim() : '';
     if (!value) continue;
     const key = value.toLowerCase();
@@ -32,10 +29,10 @@ const mergeSpecializations = (extra = []) => {
   return result;
 };
 
-// Keeps a custom specialization option permanently in the database so it stays in the dropdown.
+// Saves a specialization option in the database so every dropdown shows it.
 const ensureSpecialization = async (rawName) => {
   const name = String(rawName || '').trim();
-  if (!name || DEFAULT_SPECIALIZATION_KEYS.has(name.toLowerCase())) return name;
+  if (!name) return name;
 
   const rx = new RegExp(`^${escapeRegex(name)}$`, 'i');
   const existing = await Specialization.findOne({ name: rx }).select('name').lean();
@@ -120,9 +117,9 @@ const listDoctors = asyncHandler(async (req, res) => {
 
 // GET /api/doctors/meta -> filter options + lightweight doctor list for selects
 const getDoctorMeta = asyncHandler(async (_req, res) => {
-  const [usedSpecializations, customSpecializations, hospitals, doctors] = await Promise.all([
+  const [usedSpecializations, savedSpecializations, hospitals, doctors] = await Promise.all([
     Doctor.distinct('specialization'),
-    Specialization.find().select('name').lean(),
+    Specialization.find().sort({ _id: 1 }).select('name').lean(),
     Doctor.distinct('hospital'),
     Doctor.find()
       .select('name specialization hospital')
@@ -132,15 +129,14 @@ const getDoctorMeta = asyncHandler(async (_req, res) => {
   ]);
 
   const clean = (list) => [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const extraSpecializations = [
-    ...customSpecializations.map((item) => item.name),
-    ...usedSpecializations,
-  ].sort((a, b) => a.localeCompare(b));
 
   res.json({
     success: true,
     data: {
-      specializations: mergeSpecializations(extraSpecializations),
+      specializations: mergeSpecializations(
+        savedSpecializations.map((item) => item.name),
+        clean(usedSpecializations)
+      ),
       hospitals: clean(hospitals),
       doctors: doctors.map((doctor) => ({
         _id: doctor._id,
@@ -152,7 +148,7 @@ const getDoctorMeta = asyncHandler(async (_req, res) => {
   });
 });
 
-// POST /api/doctors/specializations -> save a custom option so every dropdown shows it
+// POST /api/doctors/specializations -> save a new option so every dropdown shows it
 const addSpecialization = asyncHandler(async (req, res) => {
   const name = await ensureSpecialization(req.body.name);
 

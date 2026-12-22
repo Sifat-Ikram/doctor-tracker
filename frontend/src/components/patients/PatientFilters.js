@@ -18,7 +18,7 @@ export const EMPTY_PATIENT_FILTERS = {
 };
 
 const CONTROL =
-  "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-xs transition focus:outline-none";
+  "h-10 w-full rounded-lg border border-teal-600 bg-white px-3 text-sm text-slate-900 shadow-xs transition focus:outline-none";
 
 export default function PatientFilters({
   search,

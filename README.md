@@ -184,7 +184,7 @@ MongoDB (Mongoose models: users, doctors, patients + indexes)
 
 **Doctor:** `name`, `specialization`, `hospital`, `phone`, `email` (unique), `createdAt`, `updatedAt`.
 
-**Specialization:** `name` (unique, case-insensitive), `createdAt`, `updatedAt`. Holds the custom specialization options the admin adds from the doctor form. Fixed common options (Cardiology, Dermatology, Neurology, Pediatrics, Orthopedics, General Medicine, Gynecology, ENT, Ophthalmology, Psychiatry, Dentistry, Other) plus these saved values are returned by `/api/doctors/meta`.
+**Specialization:** collection `specializations`, fields `name` (required, unique, case-insensitive), `createdAt`, `updatedAt`. This collection is the only source of specialization options. Insert the common options directly in MongoDB (for example `{ "name": "Cardiology" }`) or add them from the doctor form; the admin-added option is saved in the same collection. `/api/doctors/meta` returns every name from this collection in insertion order, plus any specialization already used by a doctor that is not in the collection yet.
 
 **Patient:** `name`, `age` (0–120), `gender` (Male, Female, Other), `phone`, `email`, `condition` (Diabetes, Hypertension, Heart Disease, Asthma, Arthritis, Cancer, Thyroid, Other), `doctor` (ref Doctor, nullable), `status` (`Active` or `Cancelled`), `createdAt`, `updatedAt`.
 
@@ -222,8 +222,8 @@ All responses use `{ success, message?, data?, errors? }`. List endpoints add `p
 | POST | `/api/auth/logout` | Clear auth cookie |
 | GET | `/api/auth/me` | Current user |
 | GET | `/api/doctors` | List doctors. Query: `page`, `limit`, `search`, `specialization`, `hospital`, `from`, `to`, `sort` (`newest`, `oldest`, `name_asc`, `name_desc`) |
-| GET | `/api/doctors/meta` | Fixed + saved specializations, distinct hospitals, and a short doctor list for selects |
-| POST | `/api/doctors/specializations` | Add a custom specialization option and save it permanently |
+| GET | `/api/doctors/meta` | Specializations from the database, distinct hospitals, and a short doctor list for selects |
+| POST | `/api/doctors/specializations` | Add a specialization option to the `specializations` collection |
 | POST | `/api/doctors` | Create doctor |
 | GET | `/api/doctors/:id` | Doctor profile + patient counts |
 | PUT | `/api/doctors/:id` | Update doctor |

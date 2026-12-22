@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 const baseField =
   "h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500";
 
-const okField = "border-slate-200";
+const okField = "border-teal-600";
 const errField = "border-rose-300";
 
 export const Input = forwardRef(function Input({ className, error, ...props }, ref) {

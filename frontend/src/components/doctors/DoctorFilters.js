@@ -4,7 +4,7 @@ import { Search, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import DatePicker from "@/components/ui/DatePicker";
-import { SORT_OPTIONS, mergeSpecializations } from "@/constants";
+import { SORT_OPTIONS } from "@/constants";
 import { hasActiveFilters } from "@/lib/utils";
 
 export const EMPTY_DOCTOR_FILTERS = {
@@ -16,7 +16,7 @@ export const EMPTY_DOCTOR_FILTERS = {
 };
 
 const CONTROL =
-  "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-xs transition focus:outline-none";
+  "h-10 w-full rounded-lg border border-teal-600 bg-white px-3 text-sm text-slate-900 shadow-xs transition focus:outline-none";
 
 export default function DoctorFilters({
   search,
@@ -31,7 +31,7 @@ export default function DoctorFilters({
 
   const specializationOptions = [
     { value: "", label: "All specializations" },
-    ...mergeSpecializations(meta?.specializations || []).map((item) => ({
+    ...(meta?.specializations || []).map((item) => ({
       value: item,
       label: item,
     })),

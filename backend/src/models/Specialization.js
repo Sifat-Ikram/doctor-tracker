@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// Custom specialization options added by the admin from the doctor form.
+// Every specialization option shown in the app. Inserted manually or added by the admin.
 const specializationSchema = new mongoose.Schema(
   {
     name: {
