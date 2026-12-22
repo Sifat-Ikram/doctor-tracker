@@ -24,15 +24,12 @@ const patientSchema = new mongoose.Schema(
       required: [true, 'Condition is required'],
       enum: PATIENT_CONDITIONS,
     },
-    // Null when the patient was not assigned, or when the doctor was deleted.
     doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', default: null, index: true },
-    // Active = linked to a doctor. Cancelled = no doctor (for example, doctor was deleted).
     status: { type: String, enum: PATIENT_STATUSES, default: 'Active' },
   },
   { timestamps: true }
 );
 
-// Indexes chosen for search, filters (condition, status, gender, doctor, date) and sorting.
 patientSchema.index({ createdAt: -1 });
 patientSchema.index({ doctor: 1, createdAt: -1 });
 patientSchema.index({ condition: 1, status: 1, createdAt: -1 });

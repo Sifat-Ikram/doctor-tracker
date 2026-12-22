@@ -44,7 +44,6 @@ export function avatarColor(name = "") {
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
 
-// Remove empty values so the API receives only the filters that are set.
 export function cleanParams(params = {}) {
   const output = {};
   Object.entries(params).forEach(([key, value]) => {
@@ -59,7 +58,6 @@ export function hasActiveFilters(filters = {}) {
   );
 }
 
-// Page buttons with ellipsis: 1 … 4 5 6 … 20
 export function getPageNumbers(current, total) {
   if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
 

@@ -32,7 +32,6 @@ router.get('/:id', doctorIdValidator, validate, getDoctor);
 router.put('/:id', doctorIdValidator, doctorBodyValidators, validate, updateDoctor);
 router.delete('/:id', doctorIdValidator, validate, deleteDoctor);
 
-// Patients under a specific doctor
 router.get('/:id/patients', doctorIdValidator, listPatientsValidators, validate, listDoctorPatients);
 router.post(
   '/:id/patients',

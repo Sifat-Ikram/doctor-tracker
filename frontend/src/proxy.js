@@ -1,8 +1,5 @@
 import { NextResponse } from 'next/server';
 
-// Next.js 16 proxy (the former middleware).
-// It redirects based on the presence of the httpOnly auth cookie.
-// Real token verification still happens on every API route in the Express backend.
 const PUBLIC_PATHS = ['/login'];
 
 export function proxy(request) {

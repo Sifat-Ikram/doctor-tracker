@@ -11,8 +11,6 @@ const {
 
 const DOCTOR_PUBLIC_FIELDS = 'name specialization hospital';
 
-// Builds the MongoDB filter from validated list query params.
-// baseFilter lets a caller lock a field (for example doctor = <id>).
 function buildPatientFilter(query, baseFilter = {}) {
   const filter = { ...baseFilter };
 
@@ -37,7 +35,6 @@ function buildPatientFilter(query, baseFilter = {}) {
   return filter;
 }
 
-// Shared list query for GET /api/patients and GET /api/doctors/:id/patients.
 async function listPatients(query, baseFilter = {}) {
   const { page, limit, skip } = parsePagination(query);
   const filter = buildPatientFilter(query, baseFilter);
@@ -53,7 +50,6 @@ async function listPatients(query, baseFilter = {}) {
 
   if (isNameSort(query.sort)) findQuery.collation(NAME_SORT_COLLATION);
 
-  // Count and page run in parallel.
   const [patients, total] = await Promise.all([findQuery, Patient.countDocuments(filter)]);
 
   return { data: patients, pagination: buildPagination(page, limit, total) };

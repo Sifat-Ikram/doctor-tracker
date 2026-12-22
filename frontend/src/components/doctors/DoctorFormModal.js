@@ -12,7 +12,6 @@ const EMPTY = { name: "", specialization: "", hospital: "", phone: "", email: ""
 
 export default function DoctorFormModal({ open, onClose, doctor = null, meta, onSubmit }) {
   const isEdit = Boolean(doctor);
-  // The parent mounts this modal only while it is open, so the form starts fresh each time.
   const [values, setValues] = useState(() =>
     doctor
       ? {
@@ -29,7 +28,6 @@ export default function DoctorFormModal({ open, onClose, doctor = null, meta, on
   const [submitting, setSubmitting] = useState(false);
   const addSpecialization = useAddSpecialization();
 
-  // Every option comes from the specializations collection in the database.
   const specializationOptions = meta?.specializations || [];
 
   const setField = (field) => (event) => {

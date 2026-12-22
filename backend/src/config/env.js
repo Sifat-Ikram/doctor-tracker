@@ -13,7 +13,7 @@ const env = {
   mongoUri: (process.env.MONGODB_URI || '').trim(),
   jwtSecret: (process.env.JWT_SECRET || '').trim(),
   jwtExpiresIn: (process.env.JWT_EXPIRES_IN || '7d').trim(),
-  clientOrigins: splitList(process.env.CLIENT_ORIGIN, 'http://localhost:3000'),
+  clientOrigins: splitList(process.env.CLIENT_ORIGIN, 'https://doctor-tracker-bay-eight.vercel.app'),
   adminName: (process.env.ADMIN_NAME || 'Admin').trim(),
   adminEmail: (process.env.ADMIN_EMAIL || 'admin@doctortracker.com').trim().toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD || 'Admin@12345',

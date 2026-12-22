@@ -1,5 +1,3 @@
-// Vercel serverless entry point.
-// Vercel calls this function for every request (see vercel.json).
 const app = require('../src/app');
 const { connectDB } = require('../src/config/db');
 

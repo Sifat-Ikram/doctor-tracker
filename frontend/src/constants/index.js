@@ -23,7 +23,6 @@ export const SORT_OPTIONS = [
   { value: "name_desc", label: "Name (Z–A)" },
 ];
 
-// Chart colors (one per condition) and matching badge tones.
 export const CONDITION_COLORS = {
   Diabetes: "#0d9488",
   Hypertension: "#0ea5e9",

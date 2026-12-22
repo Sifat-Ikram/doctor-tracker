@@ -15,8 +15,6 @@ const toNullableId = (value) => {
   return text === '' || text === 'null' || text === 'undefined' ? null : text;
 };
 
-// doctorRequired = true  -> patient must have a doctor (create from Patients page)
-// doctorRequired = false -> doctor is optional / can be cleared (update, or add under a doctor route)
 const patientBodyValidators = ({ doctorRequired = true } = {}) => {
   const validators = [
     requiredString('name', 'Patient name', 100),

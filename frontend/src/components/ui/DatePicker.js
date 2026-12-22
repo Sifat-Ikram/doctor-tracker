@@ -7,7 +7,6 @@ import { FiCalendar, FiX } from "react-icons/fi";
 import { cn } from "@/lib/utils";
 import "react-datepicker/dist/react-datepicker.css";
 
-// Filters keep dates as "YYYY-MM-DD" strings, which is also what the API expects.
 export function parseDate(value) {
   if (!value) return null;
   const [year, month, day] = String(value).split("-").map(Number);
@@ -23,8 +22,6 @@ export function formatDate(date) {
   return `${year}-${month}-${day}`;
 }
 
-// Keep the calendar inside the viewport. It opens aligned to the right edge of the field,
-// flips left or up when there is no room, and shifts away from the screen edges.
 const POPPER_MODIFIERS = [
   flip({
     padding: 12,

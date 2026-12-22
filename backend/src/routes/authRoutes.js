@@ -8,7 +8,6 @@ const { login, logout, me } = require('../controllers/authController');
 
 const router = express.Router();
 
-// Brute-force protection on login.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: env.isProd ? 10 : 200,

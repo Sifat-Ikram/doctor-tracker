@@ -7,8 +7,6 @@ const server = app.listen(env.port, () => {
   console.log(`[server] Allowed frontend origin(s): ${env.clientOrigins.join(', ')}`);
 });
 
-// Try to connect at boot. The server still starts if the database is not ready,
-// so the frontend gets a clear 503 message instead of a refused connection.
 connectDB()
   .then(() => console.log('[db] MongoDB connected'))
   .catch((err) => {

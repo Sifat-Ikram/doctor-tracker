@@ -4,7 +4,6 @@ const ApiError = require('../utils/ApiError');
 
 let warned = false;
 
-// Makes sure MongoDB is connected before any API route runs.
 async function ensureDb(_req, _res, next) {
   try {
     await connectDB();

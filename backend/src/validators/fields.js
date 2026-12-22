@@ -50,7 +50,6 @@ const phoneField = (field, label) =>
     .matches(/^\+?[0-9][0-9\s\-()]{6,19}$/)
     .withMessage('Enter a valid phone number (7 to 20 digits, may start with +)');
 
-// Shared list query validators (pagination, dates, sort).
 const listQueryValidators = [
   query('page').optional({ values: 'falsy' }).isInt({ min: 1 }).withMessage('page must be a positive number'),
   query('limit')

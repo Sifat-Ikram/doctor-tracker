@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { Stethoscope } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-// Client-side auth guard. The proxy already redirects when the cookie is missing;
-// this gate also checks the session with the backend and blocks content until it is valid.
 export default function AuthGate({ children }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();

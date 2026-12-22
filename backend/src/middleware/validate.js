@@ -1,6 +1,5 @@
 const { validationResult } = require('express-validator');
 
-// Turns express-validator errors into a clean 422 response.
 function validate(req, res, next) {
   const result = validationResult(req);
   if (result.isEmpty()) return next();

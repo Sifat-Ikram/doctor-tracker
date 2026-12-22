@@ -16,7 +16,6 @@ export default function Providers({ children }) {
             refetchOnWindowFocus: false,
             retry: (failureCount, error) => {
               const status = error?.response?.status;
-              // Do not retry client errors (validation, auth, not found).
               if (status && status >= 400 && status < 500) return false;
               return failureCount < 1;
             },

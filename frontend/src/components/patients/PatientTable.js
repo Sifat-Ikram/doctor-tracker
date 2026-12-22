@@ -37,7 +37,6 @@ export default function PatientTable({
 }) {
   return (
     <>
-      {/* Phones: stacked cards */}
       <ul className="divide-y divide-slate-100 sm:hidden">
         {patients.map((patient) => (
           <li key={patient._id} className="p-4">
@@ -95,7 +94,6 @@ export default function PatientTable({
         ))}
       </ul>
 
-      {/* Tablet and desktop: table */}
       <div className="hidden overflow-x-auto sm:block">
         <table
           className={`w-full border-collapse text-left text-sm ${showDoctor ? "min-w-[980px]" : "min-w-[840px]"}`}

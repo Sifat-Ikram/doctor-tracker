@@ -16,7 +16,6 @@ export default function DoctorTable({ doctors, onEdit, onDelete }) {
 
   return (
     <>
-      {/* Phones: stacked cards. Tap the card for details; buttons keep their own action. */}
       <ul className="divide-y divide-slate-100 sm:hidden">
         {doctors.map((doctor) => (
           <li
@@ -84,7 +83,6 @@ export default function DoctorTable({ doctors, onEdit, onDelete }) {
         ))}
       </ul>
 
-      {/* Tablet and desktop: table. Click a row for details; actions stay separate. */}
       <div className="hidden overflow-x-auto sm:block">
         <table className="w-full min-w-[900px] border-collapse text-left text-sm">
           <thead>

@@ -20,7 +20,6 @@ body {
   color: #115e59;
 }
 
-/* Thin, quiet scrollbars */
 * {
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
@@ -40,14 +39,11 @@ body {
   background: transparent;
 }
 
-/* Recharts focus ring cleanup */
 .recharts-wrapper svg:focus,
 .recharts-surface:focus {
   outline: none;
 }
 
-/* Inputs, dropdowns and date fields have no focus border or ring.
-   Error borders (red) are set with border-color classes and still show. */
 input:focus,
 select:focus,
 textarea:focus {
@@ -55,8 +51,6 @@ textarea:focus {
   box-shadow: none;
 }
 
-/* Safety net: every clickable element gets a pointer cursor.
-   Text and date inputs keep the normal text cursor. */
 @layer base {
   a[href],
   button:not(:disabled),
@@ -76,7 +70,6 @@ textarea:focus {
   }
 }
 
-/* react-datepicker theme (teal, matches the app) */
 .react-datepicker-popper {
   z-index: 60;
 }
@@ -208,7 +201,6 @@ textarea:focus {
   animation: slide-in-left 0.22s ease-out both;
 }
 
-/* SweetAlert2 theme (matches the app) */
 .swal2-container {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -305,7 +297,6 @@ textarea:focus {
   outline-offset: 2px;
 }
 
-/* SweetAlert2 toast */
 .swal2-popup.dt-swal-toast {
   border: 1px solid #99f6e4;
   border-radius: 0.875rem;

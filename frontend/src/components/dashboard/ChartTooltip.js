@@ -1,7 +1,5 @@
 import { formatNumber } from "@/lib/utils";
 
-// Shared tooltip for the Recharts charts.
-// Recharts passes active, payload and label to the element given to <Tooltip content={...} />.
 export default function ChartTooltip({ active, payload, label, labelFormatter, valueLabel = "Patients" }) {
   if (!active || !payload?.length) return null;
 

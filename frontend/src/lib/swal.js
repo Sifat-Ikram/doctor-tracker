@@ -1,4 +1,3 @@
-// SweetAlert2 helpers. The library is loaded on demand so it never runs on the server.
 
 async function getSwal() {
   const mod = await import("sweetalert2");

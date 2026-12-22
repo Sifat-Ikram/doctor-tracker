@@ -59,7 +59,6 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-dvh bg-white lg:grid-cols-2">
-      {/* Brand panel (desktop) */}
       <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-teal-800 via-teal-700 to-emerald-600 p-12 text-white lg:flex">
         <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-emerald-300/20 blur-3xl" />
@@ -105,7 +104,6 @@ export default function LoginPage() {
         <p className="relative text-xs text-teal-100/70">© 2026 Doctor Tracker</p>
       </section>
 
-      {/* Form panel */}
       <section className="flex items-center justify-center px-6 py-12 sm:px-10">
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center gap-3 lg:hidden">

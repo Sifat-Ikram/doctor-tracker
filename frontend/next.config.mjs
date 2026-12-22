@@ -1,12 +1,9 @@
-/** @type {import('next').NextConfig} */
 
-// When BACKEND_URL is set (for example on Vercel), the frontend calls the backend
-// through a same-origin rewrite (/api-proxy/*). The login cookie then stays first-party.
 const backendUrl = (process.env.BACKEND_URL || '').trim().replace(/\/+$/, '');
 
 const apiBase = backendUrl
   ? '/api-proxy'
-  : (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
+  : (process.env.NEXT_PUBLIC_API_URL || 'https://doctor-tracker-backend-navy.vercel.app/api').replace(/\/+$/, '');
 
 const nextConfig = {
   env: {

@@ -24,7 +24,6 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(
   cors({
     origin(origin, callback) {
-      // Requests without an Origin header (curl, same-origin proxy) are allowed.
       if (!origin) return callback(null, true);
       if (env.clientOrigins.includes('*') || env.clientOrigins.includes(origin)) {
         return callback(null, true);
@@ -40,7 +39,6 @@ app.use(
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 
-// Health check (does not need the database).
 app.get('/api/health', (_req, res) => {
   const states = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
   res.json({
@@ -53,13 +51,10 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-// Every other API route needs a database connection.
 app.use('/api', ensureDb);
 
-// Public: login. The rest of /api/auth is protected inside its router.
 app.use('/api/auth', authRoutes);
 
-// Protected routes
 app.use('/api/doctors', requireAuth, doctorRoutes);
 app.use('/api/patients', requireAuth, patientRoutes);
 app.use('/api/dashboard', requireAuth, dashboardRoutes);

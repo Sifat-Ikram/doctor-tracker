@@ -13,12 +13,10 @@ function expiryToMs(expiresIn) {
   return Number(match[1]) * unit;
 }
 
-// Locally the cookie is sent to http://localhost:5000 and works with SameSite=Lax.
-// On Vercel the frontend proxies /api/* to the backend, so the cookie stays first-party.
 const cookieOptions = {
   httpOnly: true,
   secure: env.isProd,
-  sameSite: 'lax',
+  sameSite: env.isProd ? 'none' : 'lax',
   path: '/',
 };
 

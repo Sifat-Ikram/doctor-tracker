@@ -2,7 +2,6 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const ApiError = require('../utils/ApiError');
 
-// Protects routes. Accepts the httpOnly cookie (normal flow) or a Bearer token.
 function requireAuth(req, _res, next) {
   const header = req.headers.authorization || '';
   const bearer = header.startsWith('Bearer ') ? header.slice(7).trim() : null;

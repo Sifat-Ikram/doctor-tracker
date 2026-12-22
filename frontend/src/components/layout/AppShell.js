@@ -19,7 +19,6 @@ export default function AppShell({ children }) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
 
-  // Close the mobile drawer with Escape. (Links inside the drawer close it on click.)
   useEffect(() => {
     if (!mobileOpen) return undefined;
     const onKeyDown = (event) => {

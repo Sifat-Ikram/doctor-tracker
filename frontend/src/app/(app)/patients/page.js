@@ -28,7 +28,6 @@ export default function PatientsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  // Every filter change resets to page 1.
   function handleSearchChange(value) {
     setSearchInput(value);
     setPage(1);

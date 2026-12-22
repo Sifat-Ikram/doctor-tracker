@@ -10,7 +10,6 @@ const SORTS = {
   name_desc: { name: -1 },
 };
 
-// Escape characters that have a special meaning in a RegExp.
 const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function parsePagination(query) {
@@ -51,7 +50,6 @@ function parseDateBoundary(value, endOfDay) {
   return date;
 }
 
-// Returns a MongoDB date range filter, or null when no dates are given.
 function buildDateRange(from, to) {
   if (!from && !to) return null;
 

@@ -14,7 +14,6 @@ const {
 } = require('../utils/query');
 const { listPatients, DOCTOR_PUBLIC_FIELDS } = require('../services/patientService');
 
-// Saved database options first (insertion order), then any doctor value not in the table yet.
 const mergeSpecializations = (saved = [], used = []) => {
   const seen = new Set();
   const result = [];
@@ -29,7 +28,6 @@ const mergeSpecializations = (saved = [], used = []) => {
   return result;
 };
 
-// Saves a specialization option in the database so every dropdown shows it.
 const ensureSpecialization = async (rawName) => {
   const name = String(rawName || '').trim();
   if (!name) return name;
@@ -67,7 +65,6 @@ const countPatientsByDoctor = async (doctorIds) => {
   return new Map(rows.map((row) => [String(row._id), row]));
 };
 
-// GET /api/doctors
 const listDoctors = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);
   const filter = {};
@@ -100,7 +97,6 @@ const listDoctors = asyncHandler(async (req, res) => {
 
   const [doctors, total] = await Promise.all([findQuery, Doctor.countDocuments(filter)]);
 
-  // One grouped query for patient counts of the doctors on this page only.
   const countMap = await countPatientsByDoctor(doctors.map((doctor) => doctor._id));
 
   const data = doctors.map((doctor) => {
@@ -115,7 +111,6 @@ const listDoctors = asyncHandler(async (req, res) => {
   res.json({ success: true, data, pagination: buildPagination(page, limit, total) });
 });
 
-// GET /api/doctors/meta -> filter options + lightweight doctor list for selects
 const getDoctorMeta = asyncHandler(async (_req, res) => {
   const [usedSpecializations, savedSpecializations, hospitals, doctors] = await Promise.all([
     Doctor.distinct('specialization'),
@@ -148,7 +143,6 @@ const getDoctorMeta = asyncHandler(async (_req, res) => {
   });
 });
 
-// POST /api/doctors/specializations -> save a new option so every dropdown shows it
 const addSpecialization = asyncHandler(async (req, res) => {
   const name = await ensureSpecialization(req.body.name);
 
@@ -159,7 +153,6 @@ const addSpecialization = asyncHandler(async (req, res) => {
   });
 });
 
-// GET /api/doctors/:id
 const getDoctor = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findById(req.params.id).select('-__v').lean();
   if (!doctor) throw new ApiError(404, 'Doctor not found');
@@ -172,7 +165,6 @@ const getDoctor = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { ...doctor, patientCount, activePatientCount } });
 });
 
-// POST /api/doctors
 const createDoctor = asyncHandler(async (req, res) => {
   const { name, specialization, hospital, phone, email } = req.body;
 
@@ -187,7 +179,6 @@ const createDoctor = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, message: 'Doctor created successfully', data });
 });
 
-// PUT /api/doctors/:id
 const updateDoctor = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findById(req.params.id);
   if (!doctor) throw new ApiError(404, 'Doctor not found');
@@ -214,8 +205,6 @@ const updateDoctor = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Doctor updated successfully', data });
 });
 
-// DELETE /api/doctors/:id
-// Patients of this doctor stay in the database: doctor becomes empty and status becomes Cancelled.
 const deleteDoctor = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findById(req.params.id);
   if (!doctor) throw new ApiError(404, 'Doctor not found');
@@ -238,17 +227,14 @@ const deleteDoctor = asyncHandler(async (req, res) => {
   });
 });
 
-// GET /api/doctors/:id/patients
 const listDoctorPatients = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findById(req.params.id).select('_id').lean();
   if (!doctor) throw new ApiError(404, 'Doctor not found');
 
-  // baseFilter locks the doctor so the query param cannot override it.
   const result = await listPatients(req.query, { doctor: doctor._id });
   res.json({ success: true, ...result });
 });
 
-// POST /api/doctors/:id/patients
 const addDoctorPatient = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findById(req.params.id).select('_id').lean();
   if (!doctor) throw new ApiError(404, 'Doctor not found');
@@ -274,7 +260,6 @@ const addDoctorPatient = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, message: 'Patient added successfully', data });
 });
 
-// DELETE /api/doctors/:id/patients/:patientId
 const removeDoctorPatient = asyncHandler(async (req, res) => {
   const result = await Patient.deleteOne({ _id: req.params.patientId, doctor: req.params.id });
   if (!result.deletedCount) throw new ApiError(404, 'Patient not found for this doctor');

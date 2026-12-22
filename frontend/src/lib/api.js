@@ -1,9 +1,6 @@
 import axios from "axios";
 
-// NEXT_PUBLIC_API_BASE is set in next.config.mjs:
-// - local: http://localhost:5000/api
-// - Vercel with BACKEND_URL: /api-proxy (same-origin rewrite to the backend)
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:5000/api";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "https://doctor-tracker-backend-navy.vercel.app/api";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -12,7 +9,6 @@ const api = axios.create({
   headers: { Accept: "application/json" },
 });
 
-// If a protected request comes back 401 mid-session, send the user back to login.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -20,7 +16,6 @@ api.interceptors.response.use(
     const url = error?.config?.url || "";
     const isAuthEndpoint = url.includes("/auth/login") || url.includes("/auth/me");
     if (status === 401 && !isAuthEndpoint && typeof window !== "undefined") {
-      // AuthProvider listens for this event, clears the session and sends the user to /login.
       window.dispatchEvent(new Event("auth:unauthorized"));
     }
     return Promise.reject(error);

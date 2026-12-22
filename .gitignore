@@ -1,20 +1,15 @@
-# dependencies
 node_modules/
 
-# env files
 .env
 .env.local
 .env.*.local
 
-# builds
 .next/
 out/
 build/
 
-# vercel
 .vercel/
 
-# logs and OS files
 *.log
 npm-debug.log*
 .DS_Store

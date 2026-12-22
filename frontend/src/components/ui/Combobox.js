@@ -15,7 +15,6 @@ const MENU_MOTION = {
   transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] },
 };
 
-// Text input with a list of options. The user can pick one, type a new value, or add it.
 export default function Combobox({
   id,
   value = "",

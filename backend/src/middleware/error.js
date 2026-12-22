@@ -10,7 +10,6 @@ function errorHandler(err, _req, res, _next) {
   let errors = err.errors;
 
   if (err.name === 'ValidationError') {
-    // Mongoose schema validation
     status = 422;
     errors = Object.values(err.errors).map((item) => ({
       field: item.path,

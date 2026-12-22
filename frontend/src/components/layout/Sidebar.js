@@ -117,12 +117,10 @@ export default function Sidebar({ open = false, onClose }) {
 
   return (
     <>
-      {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200/70 bg-white lg:block">
         {renderContent("desktop")}
       </aside>
 
-      {/* Mobile drawer */}
       <AnimatePresence>
         {open && (
           <div

@@ -1,12 +1,9 @@
 const mongoose = require('mongoose');
 const env = require('./env');
 
-// One cached connection promise. On Vercel (serverless) this lets warm
-// function instances reuse the same database connection.
 let connectionPromise = global.__doctorTrackerDbPromise || null;
 
 async function ensureAdminAccount() {
-  // Required lazily to avoid a circular import at module load time.
   const User = require('../models/User');
 
   if (!env.adminEmail || !env.adminPassword) return;
@@ -15,7 +12,7 @@ async function ensureAdminAccount() {
   if (existing) return;
 
   const anyUser = await User.exists({});
-  if (anyUser) return; // An admin already exists. Never overwrite it.
+  if (anyUser) return;
 
   if (env.adminPassword.length < 8) {
     console.warn('[db] ADMIN_PASSWORD must be at least 8 characters. Admin account not created.');
@@ -41,7 +38,6 @@ async function connectDB() {
   connectionPromise = mongoose
     .connect(env.mongoUri, { serverSelectionTimeoutMS: 8000 })
     .then(async () => {
-      // Make sure indexes exist (safe to call many times).
       try {
         await Promise.all([User_init(), Doctor_init(), Patient_init()]);
       } catch (err) {
@@ -51,7 +47,6 @@ async function connectDB() {
       return mongoose.connection;
     })
     .catch((err) => {
-      // Clear the cache so the next request can retry.
       connectionPromise = null;
       global.__doctorTrackerDbPromise = null;
       throw err;
@@ -61,7 +56,6 @@ async function connectDB() {
   return connectionPromise;
 }
 
-// Small helpers so model files are loaded only when needed.
 async function User_init() {
   return require('../models/User').init();
 }

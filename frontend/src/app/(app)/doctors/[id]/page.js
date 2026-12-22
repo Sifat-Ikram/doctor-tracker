@@ -57,14 +57,12 @@ export default function DoctorDetailPage() {
   } = useDoctor(id);
   const { data: meta } = useDoctorsMeta();
 
-  // Patient list under this doctor
   const [searchInput, setSearchInput] = useState("");
   const search = useDebounce(searchInput, 350);
   const [filters, setFilters] = useState(EMPTY_PATIENT_FILTERS);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
 
-  // Every filter change resets to page 1.
   function handleSearchChange(value) {
     setSearchInput(value);
     setPage(1);
@@ -94,7 +92,6 @@ export default function DoctorDetailPage() {
     refetch: refetchPatients,
   } = useDoctorPatients(id, patientParams);
 
-  // Modals
   const [editDoctorOpen, setEditDoctorOpen] = useState(false);
   const [patientFormOpen, setPatientFormOpen] = useState(false);
   const [editingPatient, setEditingPatient] = useState(null);
@@ -267,7 +264,6 @@ export default function DoctorDetailPage() {
         }
       />
 
-      {/* Profile summary */}
       <Card className="overflow-hidden">
         <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-teal-400 to-emerald-400" />
         <div className="p-5 sm:p-6">
@@ -324,7 +320,6 @@ export default function DoctorDetailPage() {
         </div>
       </Card>
 
-      {/* Patients */}
       <section className="space-y-4" aria-label="Doctor patients">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -413,7 +408,6 @@ export default function DoctorDetailPage() {
         </Card>
       </section>
 
-      {/* Modals: mounted only while open, so each form starts fresh */}
       {editDoctorOpen && (
         <DoctorFormModal
           open

@@ -13,7 +13,6 @@ export function AuthProvider({ children }) {
   const pathname = usePathname();
   const isLoginPage = pathname === "/login";
 
-  // The JWT lives in an httpOnly cookie, so the client asks the backend who is logged in.
   const { data: user = null, isLoading } = useQuery({
     queryKey: ["auth", "me"],
     queryFn: async () => {
@@ -25,7 +24,6 @@ export function AuthProvider({ children }) {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Any protected API call that returns 401 ends the session on the client too.
   useEffect(() => {
     const onUnauthorized = () => {
       queryClient.setQueryData(["auth", "me"], null);
@@ -48,7 +46,6 @@ export function AuthProvider({ children }) {
     try {
       await api.post("/auth/logout");
     } catch {
-      // The cookie may already be gone. Clear the client state anyway.
     }
     queryClient.clear();
     router.replace("/login");

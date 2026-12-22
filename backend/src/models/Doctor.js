@@ -23,7 +23,6 @@ const doctorSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Indexes chosen for the list, search, filter and sort patterns of GET /api/doctors.
 doctorSchema.index({ createdAt: -1 });
 doctorSchema.index({ specialization: 1, createdAt: -1 });
 doctorSchema.index({ hospital: 1, createdAt: -1 });

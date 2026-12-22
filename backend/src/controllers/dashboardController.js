@@ -2,7 +2,7 @@ const Doctor = require('../models/Doctor');
 const Patient = require('../models/Patient');
 const asyncHandler = require('../utils/asyncHandler');
 
-const MONTHS_BACK = 5; // current month + 5 previous months = 6 bars on the line chart
+const MONTHS_BACK = 5; 
 const TOP_DOCTORS = 8;
 
 function buildMonthBuckets(now) {
@@ -19,8 +19,6 @@ function buildMonthBuckets(now) {
   return buckets;
 }
 
-// GET /api/dashboard
-// Clean aggregation: one $facet pipeline on patients + two small queries, all in parallel.
 const getDashboard = asyncHandler(async (_req, res) => {
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));

@@ -4,7 +4,6 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import api from "@/lib/api";
 import { cleanParams } from "@/lib/utils";
 
-// Any change to doctors or patients can affect lists, detail pages and dashboard numbers.
 function useInvalidateRelated() {
   const queryClient = useQueryClient();
   return () => {

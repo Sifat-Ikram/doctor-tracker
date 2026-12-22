@@ -28,7 +28,6 @@ export default function PatientFormModal({
   onSubmit,
 }) {
   const isEdit = Boolean(patient);
-  // The parent mounts this modal only while it is open, so the form starts fresh each time.
   const [values, setValues] = useState(() =>
     patient
       ? {
