@@ -59,7 +59,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-2">
+    <div className="grid min-h-dvh bg-white lg:grid-cols-2">
       {/* Brand panel (desktop) */}
       <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-teal-800 via-teal-700 to-emerald-600 p-12 text-white lg:flex">
         <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-2xl" />
@@ -168,7 +168,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -193,7 +193,7 @@ export default function LoginPage() {
                   setPassword(DEMO_PASSWORD);
                   setError("");
                 }}
-                className="text-xs font-medium text-teal-700 underline-offset-2 hover:underline"
+                className="cursor-pointer text-xs font-medium text-teal-700 underline-offset-2 hover:underline"
               >
                 Fill demo credentials
               </button>

@@ -37,16 +37,16 @@ export default function AppShell({ children }) {
       : section?.title || "Doctor Tracker";
 
   return (
-    <div className="min-h-screen bg-[#f6f8fb]">
+    <div className="min-h-dvh bg-[#f6f8fb]">
       <Sidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-dvh flex-col lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/85 px-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
+              className="cursor-pointer rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -66,7 +66,7 @@ export default function AppShell({ children }) {
               type="button"
               onClick={logout}
               title="Log out"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Log out</span>
@@ -74,7 +74,7 @@ export default function AppShell({ children }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

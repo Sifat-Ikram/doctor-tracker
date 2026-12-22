@@ -17,7 +17,7 @@ export default function AuthGate({ children }) {
 
   if (isLoading || !user) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-slate-50">
         <div className="flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl bg-teal-600 text-white shadow-lg shadow-teal-600/25">
           <Stethoscope className="h-6 w-6" />
         </div>

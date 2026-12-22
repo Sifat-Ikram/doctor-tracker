@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
-import { Field, Input, Select } from "@/components/ui/Input";
+import { Field, Input } from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import { GENDERS, PATIENT_CONDITIONS } from "@/constants";
 import { getErrorMessage, getFieldErrors } from "@/lib/api";
 
@@ -47,6 +48,11 @@ export default function PatientFormModal({
 
   const setField = (field) => (event) => {
     const { value } = event.target;
+    setValues((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  const setValue = (field) => (value) => {
     setValues((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
@@ -150,17 +156,14 @@ export default function PatientFormModal({
               <Select
                 id="patient-gender"
                 value={values.gender}
-                onChange={setField("gender")}
+                onChange={setValue("gender")}
                 disabled={submitting}
                 error={Boolean(errors.gender)}
-              >
-                <option value="">Select</option>
-                {GENDERS.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  { value: "", label: "Select" },
+                  ...GENDERS.map((item) => ({ value: item, label: item })),
+                ]}
+              />
             </Field>
           </div>
 
@@ -168,17 +171,14 @@ export default function PatientFormModal({
             <Select
               id="patient-condition"
               value={values.condition}
-              onChange={setField("condition")}
+              onChange={setValue("condition")}
               disabled={submitting}
               error={Boolean(errors.condition)}
-            >
-              <option value="">Select condition</option>
-              {PATIENT_CONDITIONS.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </Select>
+              options={[
+                { value: "", label: "Select condition" },
+                ...PATIENT_CONDITIONS.map((item) => ({ value: item, label: item })),
+              ]}
+            />
           </Field>
 
           {lockDoctor ? (
@@ -196,17 +196,17 @@ export default function PatientFormModal({
               <Select
                 id="patient-doctor"
                 value={values.doctor}
-                onChange={setField("doctor")}
+                onChange={setValue("doctor")}
                 disabled={submitting}
                 error={Boolean(errors.doctor)}
-              >
-                <option value="">{isEdit ? "No doctor (Cancelled)" : "Select a doctor"}</option>
-                {(meta?.doctors || []).map((doctor) => (
-                  <option key={doctor._id} value={doctor._id}>
-                    {doctor.name} — {doctor.specialization}
-                  </option>
-                ))}
-              </Select>
+                options={[
+                  { value: "", label: isEdit ? "No doctor (Cancelled)" : "Select a doctor" },
+                  ...(meta?.doctors || []).map((doctor) => ({
+                    value: doctor._id,
+                    label: `${doctor.name} — ${doctor.specialization}`,
+                  })),
+                ]}
+              />
             </Field>
           )}
 

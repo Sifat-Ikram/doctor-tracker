@@ -20,7 +20,11 @@ export default function Sidebar({ open = false, onClose }) {
   const content = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between px-5">
-        <Link href="/dashboard" className="flex items-center gap-2.5" onClick={onClose}>
+        <Link
+          href="/dashboard"
+          className="flex cursor-pointer items-center gap-2.5"
+          onClick={onClose}
+        >
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-sm shadow-teal-600/30">
             <Stethoscope className="h-5 w-5" />
           </span>
@@ -34,14 +38,14 @@ export default function Sidebar({ open = false, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 lg:hidden"
+          className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 lg:hidden"
           aria-label="Close menu"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-4" aria-label="Main navigation">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
         <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           Menu
         </p>
@@ -55,7 +59,7 @@ export default function Sidebar({ open = false, onClose }) {
               onClick={onClose}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                "group flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
                 active
                   ? "bg-teal-50 text-teal-700"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -86,7 +90,7 @@ export default function Sidebar({ open = false, onClose }) {
             onClick={logout}
             title="Log out"
             aria-label="Log out"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white hover:text-rose-600"
+            className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-white hover:text-rose-600"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -111,7 +115,7 @@ export default function Sidebar({ open = false, onClose }) {
           aria-label="Navigation menu"
         >
           <div
-            className="animate-fade-in absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"
+            className="animate-fade-in absolute inset-0 cursor-pointer bg-slate-900/50 backdrop-blur-[2px]"
             onClick={onClose}
           />
           <aside className="animate-slide-in-left absolute inset-y-0 left-0 w-72 max-w-[85%] border-r border-slate-200 bg-white shadow-2xl">

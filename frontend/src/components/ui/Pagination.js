@@ -1,11 +1,12 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Select from "@/components/ui/Select";
 import { PAGE_SIZE_OPTIONS } from "@/constants";
 import { cn, getPageNumbers } from "@/lib/utils";
 
 const BTN =
-  "inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-sm font-medium transition disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg px-2 text-sm font-medium transition disabled:pointer-events-none disabled:opacity-40";
 
 export default function Pagination({ pagination, onPageChange, onLimitChange, disabled = false }) {
   if (!pagination) return null;
@@ -19,7 +20,7 @@ export default function Pagination({ pagination, onPageChange, onLimitChange, di
 
   return (
     <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-500">
         <span>
           Showing <span className="font-medium text-slate-700">{from}–{to}</span> of{" "}
           <span className="font-medium text-slate-700">{total}</span>
@@ -27,23 +28,20 @@ export default function Pagination({ pagination, onPageChange, onLimitChange, di
         {onLimitChange && (
           <label className="flex items-center gap-1.5">
             <span>Rows per page</span>
-            <select
-              value={limit}
-              onChange={(event) => onLimitChange(Number(event.target.value))}
+            <Select
+              size="sm"
+              className="min-w-16"
+              value={String(limit)}
+              onChange={(value) => onLimitChange(Number(value))}
+              options={PAGE_SIZE_OPTIONS.map((size) => ({ value: String(size), label: String(size) }))}
               disabled={disabled}
-              className="h-8 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-            >
-              {PAGE_SIZE_OPTIONS.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
+              aria-label="Rows per page"
+            />
           </label>
         )}
       </div>
 
-      <nav className="flex items-center gap-1" aria-label="Pagination">
+      <nav className="flex flex-wrap items-center gap-1" aria-label="Pagination">
         <button
           type="button"
           className={cn(BTN, "text-slate-600 hover:bg-slate-100")}

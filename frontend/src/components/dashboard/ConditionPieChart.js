@@ -23,7 +23,7 @@ export default function ConditionPieChart({ data = [] }) {
 
   return (
     <div className="flex flex-col items-center gap-5">
-      <div className="h-[220px] w-full max-w-[260px]">
+      <div className="h-[200px] w-full max-w-[260px] sm:h-[220px]">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Tooltip

@@ -143,7 +143,7 @@ export default function DashboardPage() {
           action={
             <Link
               href="/patients"
-              className="text-xs font-medium text-teal-700 underline-offset-2 hover:underline"
+              className="cursor-pointer text-xs font-medium text-teal-700 underline-offset-2 hover:underline"
             >
               View all
             </Link>

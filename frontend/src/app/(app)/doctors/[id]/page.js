@@ -206,8 +206,11 @@ export default function DoctorDetailPage() {
               <Button variant="secondary" onClick={() => refetchDoctor()}>
                 Try again
               </Button>
-              <Link href="/doctors">
-                <Button variant="ghost">Back to doctors</Button>
+              <Link
+                href="/doctors"
+                className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                Back to doctors
               </Link>
             </div>
           }
@@ -220,7 +223,7 @@ export default function DoctorDetailPage() {
     <div className="space-y-6">
       <Link
         href="/doctors"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-teal-700"
+        className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-teal-700"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to doctors
@@ -260,7 +263,7 @@ export default function DoctorDetailPage() {
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-4">
               <Avatar name={doctor.name} size="lg" />
-              <div>
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-lg font-semibold text-slate-900">{doctor.name}</h2>
                   <Badge tone="teal">{doctor.specialization}</Badge>
@@ -272,14 +275,14 @@ export default function DoctorDetailPage() {
                   </span>
                   <a
                     href={`mailto:${doctor.email}`}
-                    className="inline-flex items-center gap-1.5 transition hover:text-teal-700"
+                    className="inline-flex cursor-pointer items-center gap-1.5 break-all transition hover:text-teal-700"
                   >
                     <Mail className="h-4 w-4 text-slate-400" />
                     {doctor.email}
                   </a>
                   <a
                     href={`tel:${doctor.phone}`}
-                    className="inline-flex items-center gap-1.5 transition hover:text-teal-700"
+                    className="inline-flex cursor-pointer items-center gap-1.5 transition hover:text-teal-700"
                   >
                     <Phone className="h-4 w-4 text-slate-400" />
                     {doctor.phone}
@@ -327,7 +330,7 @@ export default function DoctorDetailPage() {
               Patients assigned to {doctor.name}. Add new patients or remove them from this list.
             </p>
           </div>
-          <Button onClick={openAddPatient}>
+          <Button onClick={openAddPatient} className="w-full sm:w-auto">
             <UserPlus className="h-4 w-4" />
             Add patient
           </Button>

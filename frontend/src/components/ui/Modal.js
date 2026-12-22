@@ -46,7 +46,7 @@ export default function Modal({
       aria-label={title}
     >
       <div
-        className="animate-fade-in absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"
+        className="animate-fade-in absolute inset-0 cursor-pointer bg-slate-900/50 backdrop-blur-[2px]"
         onClick={closeOnBackdrop ? onClose : undefined}
       />
       <div
@@ -64,7 +64,7 @@ export default function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-4 w-4" />
           </button>
