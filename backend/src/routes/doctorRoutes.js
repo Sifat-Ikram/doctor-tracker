@@ -2,6 +2,7 @@ const express = require('express');
 const validate = require('../middleware/validate');
 const {
   doctorBodyValidators,
+  specializationBodyValidators,
   listDoctorsValidators,
   doctorIdValidator,
   doctorPatientIdValidator,
@@ -10,6 +11,7 @@ const { patientBodyValidators, listPatientsValidators } = require('../validators
 const {
   listDoctors,
   getDoctorMeta,
+  addSpecialization,
   getDoctor,
   createDoctor,
   updateDoctor,
@@ -23,6 +25,7 @@ const router = express.Router();
 
 router.get('/', listDoctorsValidators, validate, listDoctors);
 router.get('/meta', getDoctorMeta);
+router.post('/specializations', specializationBodyValidators, validate, addSpecialization);
 router.post('/', doctorBodyValidators, validate, createDoctor);
 
 router.get('/:id', doctorIdValidator, validate, getDoctor);

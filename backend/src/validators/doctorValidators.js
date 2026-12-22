@@ -35,12 +35,15 @@ const listDoctorsValidators = [
     .withMessage('hospital must be at most 150 characters'),
 ];
 
+const specializationBodyValidators = [requiredString('name', 'Specialization', 100)];
+
 const doctorIdValidator = [mongoIdParam('id', 'doctor id')];
 
 const doctorPatientIdValidator = [mongoIdParam('id', 'doctor id'), mongoIdParam('patientId', 'patient id')];
 
 module.exports = {
   doctorBodyValidators,
+  specializationBodyValidators,
   listDoctorsValidators,
   doctorIdValidator,
   doctorPatientIdValidator,

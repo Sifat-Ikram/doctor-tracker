@@ -1,5 +1,7 @@
 const Doctor = require('../models/Doctor');
 const Patient = require('../models/Patient');
+const Specialization = require('../models/Specialization');
+const { DOCTOR_SPECIALIZATIONS } = require('../constants');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const {
@@ -12,6 +14,44 @@ const {
   NAME_SORT_COLLATION,
 } = require('../utils/query');
 const { listPatients, DOCTOR_PUBLIC_FIELDS } = require('../services/patientService');
+
+const DEFAULT_SPECIALIZATION_KEYS = new Set(DOCTOR_SPECIALIZATIONS.map((item) => item.toLowerCase()));
+
+// Fixed options first (in the given order), then custom or already used values. Duplicates are ignored.
+const mergeSpecializations = (extra = []) => {
+  const seen = new Set();
+  const result = [];
+  for (const item of [...DOCTOR_SPECIALIZATIONS, ...extra]) {
+    const value = typeof item === 'string' ? item.trim() : '';
+    if (!value) continue;
+    const key = value.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(value);
+  }
+  return result;
+};
+
+// Keeps a custom specialization option permanently in the database so it stays in the dropdown.
+const ensureSpecialization = async (rawName) => {
+  const name = String(rawName || '').trim();
+  if (!name || DEFAULT_SPECIALIZATION_KEYS.has(name.toLowerCase())) return name;
+
+  const rx = new RegExp(`^${escapeRegex(name)}$`, 'i');
+  const existing = await Specialization.findOne({ name: rx }).select('name').lean();
+  if (existing) return existing.name;
+
+  try {
+    await Specialization.create({ name });
+    return name;
+  } catch (error) {
+    if (error?.code === 11000) {
+      const row = await Specialization.findOne({ name: rx }).select('name').lean();
+      return row?.name || name;
+    }
+    throw error;
+  }
+};
 
 const countPatientsByDoctor = async (doctorIds) => {
   if (!doctorIds.length) return new Map();
@@ -80,8 +120,9 @@ const listDoctors = asyncHandler(async (req, res) => {
 
 // GET /api/doctors/meta -> filter options + lightweight doctor list for selects
 const getDoctorMeta = asyncHandler(async (_req, res) => {
-  const [specializations, hospitals, doctors] = await Promise.all([
+  const [usedSpecializations, customSpecializations, hospitals, doctors] = await Promise.all([
     Doctor.distinct('specialization'),
+    Specialization.find().select('name').lean(),
     Doctor.distinct('hospital'),
     Doctor.find()
       .select('name specialization hospital')
@@ -91,11 +132,15 @@ const getDoctorMeta = asyncHandler(async (_req, res) => {
   ]);
 
   const clean = (list) => [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const extraSpecializations = [
+    ...customSpecializations.map((item) => item.name),
+    ...usedSpecializations,
+  ].sort((a, b) => a.localeCompare(b));
 
   res.json({
     success: true,
     data: {
-      specializations: clean(specializations),
+      specializations: mergeSpecializations(extraSpecializations),
       hospitals: clean(hospitals),
       doctors: doctors.map((doctor) => ({
         _id: doctor._id,
@@ -104,6 +149,17 @@ const getDoctorMeta = asyncHandler(async (_req, res) => {
         hospital: doctor.hospital,
       })),
     },
+  });
+});
+
+// POST /api/doctors/specializations -> save a custom option so every dropdown shows it
+const addSpecialization = asyncHandler(async (req, res) => {
+  const name = await ensureSpecialization(req.body.name);
+
+  res.status(201).json({
+    success: true,
+    message: 'Specialization added successfully',
+    data: { name },
   });
 });
 
@@ -127,6 +183,7 @@ const createDoctor = asyncHandler(async (req, res) => {
   const duplicate = await Doctor.exists({ email });
   if (duplicate) throw new ApiError(409, 'A doctor with this email already exists');
 
+  await ensureSpecialization(specialization);
   const doctor = await Doctor.create({ name, specialization, hospital, phone, email });
   const data = doctor.toObject();
   delete data.__v;
@@ -145,6 +202,8 @@ const updateDoctor = asyncHandler(async (req, res) => {
     const duplicate = await Doctor.exists({ email, _id: { $ne: doctor._id } });
     if (duplicate) throw new ApiError(409, 'A doctor with this email already exists');
   }
+
+  await ensureSpecialization(specialization);
 
   doctor.name = name;
   doctor.specialization = specialization;
@@ -230,6 +289,7 @@ const removeDoctorPatient = asyncHandler(async (req, res) => {
 module.exports = {
   listDoctors,
   getDoctorMeta,
+  addSpecialization,
   getDoctor,
   createDoctor,
   updateDoctor,

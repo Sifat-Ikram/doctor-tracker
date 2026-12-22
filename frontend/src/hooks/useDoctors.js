@@ -49,6 +49,14 @@ export function useDoctorPatients(id, params) {
   });
 }
 
+export function useAddSpecialization() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (name) => (await api.post("/doctors/specializations", { name })).data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["doctors", "meta"] }),
+  });
+}
+
 export function useCreateDoctor() {
   const invalidate = useInvalidateRelated();
   return useMutation({

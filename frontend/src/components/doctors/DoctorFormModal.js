@@ -4,6 +4,9 @@ import { useState } from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Input";
+import Combobox from "@/components/ui/Combobox";
+import { mergeSpecializations } from "@/constants";
+import { useAddSpecialization } from "@/hooks/useDoctors";
 import { getErrorMessage, getFieldErrors } from "@/lib/api";
 
 const EMPTY = { name: "", specialization: "", hospital: "", phone: "", email: "" };
@@ -25,12 +28,30 @@ export default function DoctorFormModal({ open, onClose, doctor = null, meta, on
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const addSpecialization = useAddSpecialization();
+
+  // Fixed common list plus every value saved in the database.
+  const specializationOptions = mergeSpecializations(meta?.specializations || []);
 
   const setField = (field) => (event) => {
     const { value } = event.target;
     setValues((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
+
+  const setValue = (field) => (value) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  async function handleAddSpecialization(name) {
+    setFormError("");
+    try {
+      await addSpecialization.mutateAsync(name);
+    } catch (error) {
+      setFormError(getErrorMessage(error));
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -98,22 +119,24 @@ export default function DoctorFormModal({ open, onClose, doctor = null, meta, on
             />
           </Field>
 
-          <Field label="Specialization" htmlFor="doctor-specialization" error={errors.specialization} required>
-            <Input
+          <Field
+            label="Specialization"
+            htmlFor="doctor-specialization"
+            error={errors.specialization}
+            hint="Choose from the list or type a new one to add it."
+            required
+          >
+            <Combobox
               id="doctor-specialization"
-              list="doctor-specialization-options"
               value={values.specialization}
-              onChange={setField("specialization")}
-              placeholder="Cardiology"
+              onChange={setValue("specialization")}
+              options={specializationOptions}
+              onAdd={handleAddSpecialization}
+              placeholder="Select or add specialization"
               maxLength={100}
               disabled={submitting}
               error={Boolean(errors.specialization)}
             />
-            <datalist id="doctor-specialization-options">
-              {(meta?.specializations || []).map((item) => (
-                <option key={item} value={item} />
-              ))}
-            </datalist>
           </Field>
 
           <Field label="Hospital" htmlFor="doctor-hospital" error={errors.hospital} required className="sm:col-span-2">

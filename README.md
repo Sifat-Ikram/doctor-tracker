@@ -39,7 +39,7 @@ trackDoctor/
 │       ├── app.js               # Express app: security, CORS, routes, errors
 │       ├── config/              # env + cached MongoDB connection
 │       ├── constants.js         # Conditions, genders, statuses
-│       ├── models/              # User, Doctor, Patient (schemas + indexes)
+│       ├── models/              # User, Doctor, Patient, Specialization (schemas + indexes)
 │       ├── controllers/         # auth, doctors, patients, dashboard
 │       ├── services/            # Shared patient list query
 │       ├── middleware/          # requireAuth, validate, ensureDb, errors
@@ -184,6 +184,8 @@ MongoDB (Mongoose models: users, doctors, patients + indexes)
 
 **Doctor:** `name`, `specialization`, `hospital`, `phone`, `email` (unique), `createdAt`, `updatedAt`.
 
+**Specialization:** `name` (unique, case-insensitive), `createdAt`, `updatedAt`. Holds the custom specialization options the admin adds from the doctor form. Fixed common options (Cardiology, Dermatology, Neurology, Pediatrics, Orthopedics, General Medicine, Gynecology, ENT, Ophthalmology, Psychiatry, Dentistry, Other) plus these saved values are returned by `/api/doctors/meta`.
+
 **Patient:** `name`, `age` (0–120), `gender` (Male, Female, Other), `phone`, `email`, `condition` (Diabetes, Hypertension, Heart Disease, Asthma, Arthritis, Cancer, Thyroid, Other), `doctor` (ref Doctor, nullable), `status` (`Active` or `Cancelled`), `createdAt`, `updatedAt`.
 
 **Patient rules**
@@ -220,7 +222,8 @@ All responses use `{ success, message?, data?, errors? }`. List endpoints add `p
 | POST | `/api/auth/logout` | Clear auth cookie |
 | GET | `/api/auth/me` | Current user |
 | GET | `/api/doctors` | List doctors. Query: `page`, `limit`, `search`, `specialization`, `hospital`, `from`, `to`, `sort` (`newest`, `oldest`, `name_asc`, `name_desc`) |
-| GET | `/api/doctors/meta` | Distinct specializations, hospitals, and a short doctor list for selects |
+| GET | `/api/doctors/meta` | Fixed + saved specializations, distinct hospitals, and a short doctor list for selects |
+| POST | `/api/doctors/specializations` | Add a custom specialization option and save it permanently |
 | POST | `/api/doctors` | Create doctor |
 | GET | `/api/doctors/:id` | Doctor profile + patient counts |
 | PUT | `/api/doctors/:id` | Update doctor |
