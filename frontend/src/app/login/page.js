@@ -15,8 +15,8 @@ import {
 import Button from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Input";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { useToast } from "@/components/providers/ToastProvider";
 import { getErrorMessage } from "@/lib/api";
+import { notifySuccess } from "@/lib/swal";
 
 const HIGHLIGHTS = [
   { icon: ShieldCheck, title: "Secure access", text: "HttpOnly cookie sessions on every protected route." },
@@ -30,7 +30,6 @@ const DEMO_PASSWORD = "Admin@12345";
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const toast = useToast();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -50,7 +49,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login({ email: email.trim(), password });
-      toast.success("Welcome back! Signed in successfully.");
+      notifySuccess("Signed in successfully");
       router.replace("/dashboard");
     } catch (err) {
       setError(getErrorMessage(err));

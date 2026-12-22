@@ -2,6 +2,7 @@
 
 import { forwardRef } from "react";
 import DatePickerBase from "react-datepicker";
+import { flip, shift } from "@floating-ui/react";
 import { FiCalendar, FiX } from "react-icons/fi";
 import { cn } from "@/lib/utils";
 import "react-datepicker/dist/react-datepicker.css";
@@ -22,6 +23,16 @@ export function formatDate(date) {
   return `${year}-${month}-${day}`;
 }
 
+// Keep the calendar inside the viewport. It opens aligned to the right edge of the field,
+// flips left or up when there is no room, and shifts away from the screen edges.
+const POPPER_MODIFIERS = [
+  flip({
+    padding: 12,
+    fallbackPlacements: ["bottom-end", "bottom-start", "top-end", "top-start"],
+  }),
+  shift({ padding: 12, crossAxis: true }),
+];
+
 const Trigger = forwardRef(function Trigger(
   { value, onClick, onClear, placeholder, disabled, error, id, ariaLabel },
   ref
@@ -39,6 +50,7 @@ const Trigger = forwardRef(function Trigger(
           "flex h-10 w-full cursor-pointer items-center gap-2 rounded-lg border bg-white px-3 text-left text-sm shadow-xs transition focus:outline-none",
           error ? "border-rose-300" : "border-teal-600",
           value ? "text-slate-900" : "text-slate-400",
+          value && !disabled && "pr-8",
           disabled && "cursor-not-allowed bg-slate-50 text-slate-500"
         )}
       >
@@ -88,6 +100,9 @@ export default function DatePicker({
         disabled={disabled}
         calendarClassName="doctor-datepicker"
         wrapperClassName="w-full"
+        popperPlacement="bottom-end"
+        popperProps={{ strategy: "fixed" }}
+        popperModifiers={POPPER_MODIFIERS}
         customInput={
           <Trigger
             placeholder={placeholder}

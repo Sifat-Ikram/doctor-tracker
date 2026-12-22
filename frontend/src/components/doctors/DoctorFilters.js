@@ -16,7 +16,18 @@ export const EMPTY_DOCTOR_FILTERS = {
 };
 
 const CONTROL =
-  "h-10 w-full rounded-lg border border-teal-600 bg-white px-3 text-sm text-slate-900 shadow-xs transition focus:outline-none";
+  "h-10 w-full rounded-lg border border-teal-600 bg-white px-3 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 focus:outline-none";
+
+function FilterLabel({ htmlFor, children }) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className="mb-1.5 block cursor-pointer text-xs font-medium text-slate-500"
+    >
+      {children}
+    </label>
+  );
+}
 
 export default function DoctorFilters({
   search,
@@ -43,25 +54,28 @@ export default function DoctorFilters({
   ];
 
   return (
-    <div className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm shadow-slate-900/[0.03]">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-12">
-        <div className="relative col-span-2 lg:col-span-4">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search name, email, phone, hospital…"
-            aria-label="Search doctors"
-            className={`${CONTROL} pl-9`}
-          />
-        </div>
+    <div className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm shadow-slate-900/[0.03] sm:p-5">
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+          aria-hidden="true"
+        />
+        <input
+          id="doctors-search"
+          type="search"
+          value={search}
+          onChange={(event) => onSearchChange(event.target.value)}
+          placeholder="Search name, email, phone, hospital…"
+          aria-label="Search doctors"
+          className={`${CONTROL} pl-9`}
+        />
+      </div>
 
-        <div className="col-span-1 lg:col-span-2">
+      <div className="mt-4 grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div>
+          <FilterLabel htmlFor="doctors-specialization">Specialization</FilterLabel>
           <Select
+            id="doctors-specialization"
             aria-label="Filter by specialization"
             value={filters.specialization}
             onChange={(value) => update("specialization", value)}
@@ -69,8 +83,10 @@ export default function DoctorFilters({
           />
         </div>
 
-        <div className="col-span-1 lg:col-span-2">
+        <div>
+          <FilterLabel htmlFor="doctors-hospital">Hospital</FilterLabel>
           <Select
+            id="doctors-hospital"
             aria-label="Filter by hospital"
             value={filters.hospital}
             onChange={(value) => update("hospital", value)}
@@ -78,52 +94,50 @@ export default function DoctorFilters({
           />
         </div>
 
-        <div className="col-span-1 lg:col-span-2">
-          <span className="mb-1 block text-[11px] font-medium text-slate-500 lg:sr-only">
-            Added from
-          </span>
+        <div>
+          <FilterLabel htmlFor="doctors-from">Added from</FilterLabel>
           <DatePicker
+            id="doctors-from"
             value={filters.from}
             max={filters.to}
             onChange={(value) => update("from", value)}
-            placeholder="Added from"
+            placeholder="Select date"
             aria-label="Added from date"
           />
         </div>
 
-        <div className="col-span-1 lg:col-span-2">
-          <span className="mb-1 block text-[11px] font-medium text-slate-500 lg:sr-only">
-            Added to
-          </span>
+        <div>
+          <FilterLabel htmlFor="doctors-to">Added to</FilterLabel>
           <DatePicker
+            id="doctors-to"
             value={filters.to}
             min={filters.from}
             onChange={(value) => update("to", value)}
-            placeholder="Added to"
+            placeholder="Select date"
             aria-label="Added to date"
           />
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
         <p className="text-xs text-slate-400">
-          Filter doctors by the date they were added, specialization or hospital.
+          Filter doctors by specialization, hospital or the date they were added.
         </p>
-        <div className="flex items-center gap-2">
-          <label className="sr-only" htmlFor="doctors-sort">
-            Sort doctors
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="doctors-sort" className="text-xs font-medium text-slate-500">
+            Sort
           </label>
           <Select
             id="doctors-sort"
             size="sm"
-            className="min-w-32"
+            className="w-36"
             value={filters.sort}
             onChange={(value) => update("sort", value)}
             options={SORT_OPTIONS}
             aria-label="Sort doctors"
           />
           {active && (
-            <Button variant="ghost" size="sm" onClick={onClear}>
+            <Button variant="secondary" size="sm" onClick={onClear}>
               <X className="h-3.5 w-3.5" />
               Clear filters
             </Button>

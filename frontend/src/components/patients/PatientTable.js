@@ -101,7 +101,7 @@ export default function PatientTable({
           className={`w-full border-collapse text-left text-sm ${showDoctor ? "min-w-[980px]" : "min-w-[840px]"}`}
         >
           <thead>
-            <tr className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
+            <tr className="border-b border-slate-100 bg-slate-50/60 text-xs uppercase tracking-wider text-slate-500">
               <th className="px-5 py-3 font-medium">Patient</th>
               <th className="px-4 py-3 font-medium">Age / Gender</th>
               <th className="px-4 py-3 font-medium">Condition</th>

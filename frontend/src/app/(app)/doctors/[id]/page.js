@@ -21,7 +21,6 @@ import Avatar from "@/components/ui/Avatar";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import EmptyState from "@/components/ui/EmptyState";
 import Pagination from "@/components/ui/Pagination";
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
@@ -29,7 +28,6 @@ import DoctorFormModal from "@/components/doctors/DoctorFormModal";
 import PatientFilters, { EMPTY_PATIENT_FILTERS } from "@/components/patients/PatientFilters";
 import PatientFormModal from "@/components/patients/PatientFormModal";
 import PatientTable from "@/components/patients/PatientTable";
-import { useToast } from "@/components/providers/ToastProvider";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
   useAddDoctorPatient,
@@ -42,12 +40,12 @@ import {
 import { useDeletePatient, useUpdatePatient } from "@/hooks/usePatients";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { getErrorMessage } from "@/lib/api";
+import { confirmDelete, notifyError, notifySuccess } from "@/lib/swal";
 import { formatDate, formatNumber } from "@/lib/utils";
 
 export default function DoctorDetailPage() {
   const { id } = useParams();
   const router = useRouter();
-  const toast = useToast();
 
   const {
     data: doctor,
@@ -98,10 +96,8 @@ export default function DoctorDetailPage() {
 
   // Modals
   const [editDoctorOpen, setEditDoctorOpen] = useState(false);
-  const [deleteDoctorOpen, setDeleteDoctorOpen] = useState(false);
   const [patientFormOpen, setPatientFormOpen] = useState(false);
   const [editingPatient, setEditingPatient] = useState(null);
-  const [deletingPatient, setDeletingPatient] = useState(null);
 
   const updateDoctor = useUpdateDoctor();
   const deleteDoctor = useDeleteDoctor();
@@ -137,39 +133,54 @@ export default function DoctorDetailPage() {
 
   async function handleDoctorUpdate(payload) {
     await updateDoctor.mutateAsync({ id, payload });
-    toast.success("Doctor updated successfully");
+    notifySuccess("Doctor updated successfully");
   }
 
   async function handleDoctorDelete() {
+    const confirmed = await confirmDelete({
+      title: "Delete doctor?",
+      text: doctor?.patientCount
+        ? `${doctor.name} will be permanently deleted. Their ${doctor.patientCount} patient(s) will stay in the database, become unassigned and be marked as Cancelled.`
+        : `${doctor?.name || "This doctor"} will be permanently deleted.`,
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+    });
+    if (!confirmed) return;
+
     try {
-      const result = await deleteDoctor.mutateAsync(id);
-      toast.success(result.message || "Doctor deleted successfully");
+      await deleteDoctor.mutateAsync(id);
+      notifySuccess("Doctor deleted successfully");
       router.replace("/doctors");
     } catch (err) {
-      toast.error(getErrorMessage(err));
-      setDeleteDoctorOpen(false);
+      notifyError("Could not delete doctor", getErrorMessage(err));
     }
   }
 
   async function handlePatientSubmit(payload) {
     if (editingPatient) {
       await updatePatient.mutateAsync({ id: editingPatient._id, payload });
-      toast.success("Patient updated successfully");
+      notifySuccess("Patient updated successfully");
     } else {
       await addPatient.mutateAsync({ doctorId: id, payload });
-      toast.success("Patient added successfully");
+      notifySuccess("Patient added successfully");
     }
   }
 
-  async function handlePatientDelete() {
-    if (!deletingPatient) return;
+  async function handlePatientDelete(patient) {
+    const confirmed = await confirmDelete({
+      title: "Delete patient?",
+      text: `${patient.name} will be permanently deleted from the database.`,
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+    });
+    if (!confirmed) return;
+
     try {
-      const result = await deletePatient.mutateAsync(deletingPatient._id);
-      toast.success(result.message || "Patient deleted successfully");
+      await deletePatient.mutateAsync(patient._id);
+      notifySuccess("Patient deleted successfully");
       if (patients.length === 1 && page > 1) setPage((current) => current - 1);
-      setDeletingPatient(null);
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      notifyError("Could not delete patient", getErrorMessage(err));
     }
   }
 
@@ -248,7 +259,7 @@ export default function DoctorDetailPage() {
               <Pencil className="h-4 w-4" />
               Edit
             </Button>
-            <Button variant="danger-soft" onClick={() => setDeleteDoctorOpen(true)}>
+            <Button variant="danger-soft" onClick={handleDoctorDelete}>
               <Trash2 className="h-4 w-4" />
               Delete
             </Button>
@@ -387,7 +398,7 @@ export default function DoctorDetailPage() {
               <PatientTable
                 patients={patients}
                 onEdit={openEditPatient}
-                onDelete={setDeletingPatient}
+                onDelete={handlePatientDelete}
                 showDoctor={false}
                 editLabel="Edit patient"
               />
@@ -425,37 +436,6 @@ export default function DoctorDetailPage() {
         />
       )}
 
-      <ConfirmDialog
-        open={deleteDoctorOpen}
-        onClose={() => {
-          if (!deleteDoctor.isPending) setDeleteDoctorOpen(false);
-        }}
-        onConfirm={handleDoctorDelete}
-        loading={deleteDoctor.isPending}
-        title="Delete doctor"
-        confirmLabel="Delete doctor"
-        message={
-          doctor.patientCount
-            ? `${doctor.name} will be permanently deleted. Their ${doctor.patientCount} patient(s) will stay in the database, become unassigned and be marked as Cancelled.`
-            : `${doctor.name} will be permanently deleted.`
-        }
-      />
-
-      <ConfirmDialog
-        open={Boolean(deletingPatient)}
-        onClose={() => {
-          if (!deletePatient.isPending) setDeletingPatient(null);
-        }}
-        onConfirm={handlePatientDelete}
-        loading={deletePatient.isPending}
-        title="Delete patient"
-        confirmLabel="Delete patient"
-        message={
-          deletingPatient
-            ? `${deletingPatient.name} will be permanently deleted from the database.`
-            : ""
-        }
-      />
     </div>
   );
 }

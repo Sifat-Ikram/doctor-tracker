@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { FiCheck, FiChevronDown } from "react-icons/fi";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,13 @@ const TRIGGER =
 const SIZES = {
   md: "h-10",
   sm: "h-8 rounded-lg px-2 text-xs",
+};
+
+const MENU_MOTION = {
+  initial: { opacity: 0, y: -6, scale: 0.98 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  exit: { opacity: 0, y: -4, scale: 0.98 },
+  transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] },
 };
 
 export default function Select({
@@ -119,68 +127,73 @@ export default function Select({
         <span className={cn("truncate", !selected && "text-slate-400")}>
           {selected ? selected.label : placeholder}
         </span>
-        <FiChevronDown
-          className={cn(
-            "h-4 w-4 shrink-0 text-teal-600 transition-transform",
-            open && "rotate-180"
-          )}
+        <motion.span
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="shrink-0 text-teal-600"
           aria-hidden="true"
-        />
+        >
+          <FiChevronDown className="h-4 w-4" />
+        </motion.span>
       </button>
 
-      {open && (
-        <ul
-          ref={listRef}
-          role="listbox"
-          aria-label={ariaLabel}
-          onMouseLeave={() => setActiveIndex(-1)}
-          className={cn(
-            "animate-fade-in absolute left-0 z-50 mt-1.5 max-h-60 w-max min-w-full max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-teal-600 bg-white p-1 shadow-lg shadow-teal-900/10",
-            menuClassName
-          )}
-        >
-          {options.length === 0 && (
-            <li className="px-2.5 py-2 text-sm text-slate-400">No options</li>
-          )}
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            key="select-menu"
+            ref={listRef}
+            role="listbox"
+            aria-label={ariaLabel}
+            onMouseLeave={() => setActiveIndex(-1)}
+            {...MENU_MOTION}
+            className={cn(
+              "absolute left-0 z-50 mt-1.5 max-h-60 w-max min-w-full max-w-[calc(100vw-2rem)] origin-top overflow-y-auto rounded-xl border border-teal-600 bg-white p-1 shadow-lg shadow-teal-900/10",
+              menuClassName
+            )}
+          >
+            {options.length === 0 && (
+              <li className="px-2.5 py-2 text-sm text-slate-400">No options</li>
+            )}
 
-          {options.map((option, index) => {
-            const isSelected = option.value === value;
-            const isActive = index === activeIndex;
+            {options.map((option, index) => {
+              const isSelected = option.value === value;
+              const isActive = index === activeIndex;
 
-            return (
-              <li key={option.value || option.label} role="option" aria-selected={isSelected}>
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  onClick={() => choose(index)}
-                  className={cn(
-                    "flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors",
-                    isActive
-                      ? "bg-teal-600 text-white"
-                      : isSelected
-                        ? "bg-teal-50 text-teal-700"
-                        : "text-slate-700",
-                    size === "sm" && "py-1.5 text-xs"
-                  )}
-                >
-                  <span className="truncate">{option.label}</span>
-                  {isSelected && (
-                    <FiCheck
-                      className={cn(
-                        "h-3.5 w-3.5 shrink-0",
-                        isActive ? "text-white" : "text-teal-600"
-                      )}
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              return (
+                <li key={option.value || option.label} role="option" aria-selected={isSelected}>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => choose(index)}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors",
+                      isActive
+                        ? "bg-teal-600 text-white"
+                        : isSelected
+                          ? "bg-teal-50 text-teal-700"
+                          : "text-slate-700",
+                      size === "sm" && "py-1.5 text-xs"
+                    )}
+                  >
+                    <span className="truncate">{option.label}</span>
+                    {isSelected && (
+                      <FiCheck
+                        className={cn(
+                          "h-3.5 w-3.5 shrink-0",
+                          isActive ? "text-white" : "text-teal-600"
+                        )}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </motion.ul>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

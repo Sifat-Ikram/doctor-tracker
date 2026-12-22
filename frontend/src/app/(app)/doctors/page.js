@@ -7,12 +7,10 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Pagination from "@/components/ui/Pagination";
 import EmptyState from "@/components/ui/EmptyState";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import DoctorFilters, { EMPTY_DOCTOR_FILTERS } from "@/components/doctors/DoctorFilters";
 import DoctorTable from "@/components/doctors/DoctorTable";
 import DoctorFormModal from "@/components/doctors/DoctorFormModal";
-import { useToast } from "@/components/providers/ToastProvider";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
   useCreateDoctor,
@@ -23,10 +21,9 @@ import {
 } from "@/hooks/useDoctors";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { getErrorMessage } from "@/lib/api";
+import { confirmDelete, notifyError, notifySuccess } from "@/lib/swal";
 
 export default function DoctorsPage() {
-  const toast = useToast();
-
   const [searchInput, setSearchInput] = useState("");
   const search = useDebounce(searchInput, 350);
   const [filters, setFilters] = useState(EMPTY_DOCTOR_FILTERS);
@@ -35,7 +32,6 @@ export default function DoctorsPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [deleting, setDeleting] = useState(null);
 
   // Every filter change resets to page 1.
   function handleSearchChange(value) {
@@ -88,22 +84,32 @@ export default function DoctorsPage() {
   async function handleSubmit(payload) {
     if (editing) {
       await updateDoctor.mutateAsync({ id: editing._id, payload });
-      toast.success("Doctor updated successfully");
+      notifySuccess("Doctor updated successfully");
     } else {
       await createDoctor.mutateAsync(payload);
-      toast.success("Doctor created successfully");
+      notifySuccess("Doctor added successfully");
     }
   }
 
-  async function handleDelete() {
-    if (!deleting) return;
+  async function handleDelete(doctor) {
+    const confirmed = await confirmDelete({
+      title: "Delete doctor?",
+      text: `${doctor.name} will be permanently deleted.${
+        doctor.patientCount
+          ? ` Their ${doctor.patientCount} patient(s) will stay in the database, become unassigned and be marked as Cancelled.`
+          : ""
+      }`,
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+    });
+    if (!confirmed) return;
+
     try {
-      const result = await deleteDoctor.mutateAsync(deleting._id);
-      toast.success(result.message || "Doctor deleted successfully");
+      await deleteDoctor.mutateAsync(doctor._id);
+      notifySuccess("Doctor deleted successfully");
       if (doctors.length === 1 && page > 1) setPage((current) => current - 1);
-      setDeleting(null);
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      notifyError("Could not delete doctor", getErrorMessage(err));
     }
   }
 
@@ -178,7 +184,7 @@ export default function DoctorsPage() {
           />
         ) : (
           <>
-            <DoctorTable doctors={doctors} onEdit={openEdit} onDelete={setDeleting} />
+            <DoctorTable doctors={doctors} onEdit={openEdit} onDelete={handleDelete} />
             <Pagination
               pagination={pagination}
               onPageChange={setPage}
@@ -198,26 +204,6 @@ export default function DoctorsPage() {
           onSubmit={handleSubmit}
         />
       )}
-
-      <ConfirmDialog
-        open={Boolean(deleting)}
-        onClose={() => {
-          if (!deleteDoctor.isPending) setDeleting(null);
-        }}
-        onConfirm={handleDelete}
-        loading={deleteDoctor.isPending}
-        title="Delete doctor"
-        confirmLabel="Delete doctor"
-        message={
-          deleting
-            ? `${deleting.name} will be permanently deleted.${
-                deleting.patientCount
-                  ? ` Their ${deleting.patientCount} patient(s) will stay in the database, become unassigned and be marked as Cancelled.`
-                  : ""
-              }`
-            : ""
-        }
-      />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard, LogOut, Stethoscope, Users, X } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -17,7 +18,7 @@ export default function Sidebar({ open = false, onClose }) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
 
-  const content = (
+  const renderContent = (scope) => (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between px-5">
         <Link
@@ -59,20 +60,35 @@ export default function Sidebar({ open = false, onClose }) {
               onClick={onClose}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                "group relative flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                 active
-                  ? "bg-teal-50 text-teal-700"
+                  ? "text-teal-700"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               )}
             >
+              {active && (
+                <motion.span
+                  layoutId={`${scope}-sidebar-active-pill`}
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-xl bg-teal-50"
+                  aria-hidden="true"
+                />
+              )}
               <Icon
                 className={cn(
-                  "h-[18px] w-[18px]",
+                  "relative h-[18px] w-[18px] transition-colors",
                   active ? "text-teal-600" : "text-slate-400 group-hover:text-slate-600"
                 )}
               />
-              {item.label}
-              {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-teal-500" />}
+              <span className="relative">{item.label}</span>
+              {active && (
+                <motion.span
+                  layoutId={`${scope}-sidebar-active-dot`}
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  className="relative ml-auto h-1.5 w-1.5 rounded-full bg-teal-500"
+                  aria-hidden="true"
+                />
+              )}
             </Link>
           );
         })}
@@ -103,26 +119,39 @@ export default function Sidebar({ open = false, onClose }) {
     <>
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200/70 bg-white lg:block">
-        {content}
+        {renderContent("desktop")}
       </aside>
 
       {/* Mobile drawer */}
-      {open && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation menu"
-        >
+      <AnimatePresence>
+        {open && (
           <div
-            className="animate-fade-in absolute inset-0 cursor-pointer bg-slate-900/50 backdrop-blur-[2px]"
-            onClick={onClose}
-          />
-          <aside className="animate-slide-in-left absolute inset-y-0 left-0 w-72 max-w-[85%] border-r border-slate-200 bg-white shadow-2xl">
-            {content}
-          </aside>
-        </div>
-      )}
+            key="mobile-drawer"
+            className="fixed inset-0 z-50 lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="absolute inset-0 cursor-pointer bg-slate-900/50 backdrop-blur-[2px]"
+              onClick={onClose}
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 34 }}
+              className="absolute inset-y-0 left-0 w-72 max-w-[85%] border-r border-slate-200 bg-white shadow-2xl"
+            >
+              {renderContent("mobile")}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

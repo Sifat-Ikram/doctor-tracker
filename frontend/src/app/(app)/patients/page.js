@@ -7,21 +7,18 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Pagination from "@/components/ui/Pagination";
 import EmptyState from "@/components/ui/EmptyState";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import PatientFilters, { EMPTY_PATIENT_FILTERS } from "@/components/patients/PatientFilters";
 import PatientTable from "@/components/patients/PatientTable";
 import PatientFormModal from "@/components/patients/PatientFormModal";
-import { useToast } from "@/components/providers/ToastProvider";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useCreatePatient, useDeletePatient, usePatients, useUpdatePatient } from "@/hooks/usePatients";
 import { useDoctorsMeta } from "@/hooks/useDoctors";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { getErrorMessage } from "@/lib/api";
+import { confirmDelete, notifyError, notifySuccess } from "@/lib/swal";
 
 export default function PatientsPage() {
-  const toast = useToast();
-
   const [searchInput, setSearchInput] = useState("");
   const search = useDebounce(searchInput, 350);
   const [filters, setFilters] = useState(EMPTY_PATIENT_FILTERS);
@@ -30,7 +27,6 @@ export default function PatientsPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [deleting, setDeleting] = useState(null);
 
   // Every filter change resets to page 1.
   function handleSearchChange(value) {
@@ -89,22 +85,28 @@ export default function PatientsPage() {
   async function handleSubmit(payload) {
     if (editing) {
       await updatePatient.mutateAsync({ id: editing._id, payload });
-      toast.success("Patient updated successfully");
+      notifySuccess("Patient updated successfully");
     } else {
       await createPatient.mutateAsync(payload);
-      toast.success("Patient created successfully");
+      notifySuccess("Patient added successfully");
     }
   }
 
-  async function handleDelete() {
-    if (!deleting) return;
+  async function handleDelete(patient) {
+    const confirmed = await confirmDelete({
+      title: "Delete patient?",
+      text: `${patient.name} will be permanently deleted from the database.`,
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+    });
+    if (!confirmed) return;
+
     try {
-      const result = await deletePatient.mutateAsync(deleting._id);
-      toast.success(result.message || "Patient deleted successfully");
+      await deletePatient.mutateAsync(patient._id);
+      notifySuccess("Patient deleted successfully");
       if (patients.length === 1 && page > 1) setPage((current) => current - 1);
-      setDeleting(null);
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      notifyError("Could not delete patient", getErrorMessage(err));
     }
   }
 
@@ -179,7 +181,7 @@ export default function PatientsPage() {
           />
         ) : (
           <>
-            <PatientTable patients={patients} onEdit={openEdit} onDelete={setDeleting} />
+            <PatientTable patients={patients} onEdit={openEdit} onDelete={handleDelete} />
             <Pagination
               pagination={pagination}
               onPageChange={setPage}
@@ -199,18 +201,6 @@ export default function PatientsPage() {
           onSubmit={handleSubmit}
         />
       )}
-
-      <ConfirmDialog
-        open={Boolean(deleting)}
-        onClose={() => {
-          if (!deletePatient.isPending) setDeleting(null);
-        }}
-        onConfirm={handleDelete}
-        loading={deletePatient.isPending}
-        title="Delete patient"
-        confirmLabel="Delete patient"
-        message={deleting ? `${deleting.name} will be permanently deleted from the database.` : ""}
-      />
     </div>
   );
 }
